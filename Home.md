@@ -60,7 +60,7 @@ The following function call simulates data for 50 individuals over 30 time point
 part.1.average=c("rnorm","100", "3"), part.1.slope=c("rlnorm", "3", "0.2", "log(t)/t") , 
 part.2.slope=c("rnorm", "1", "0.5", "cos(t)") , time.step.change=c("runif","10", "20") , value.step.change=c("rnorm","-100", "3"), sd.error=c("rlnorm","1", "0.5"), 
                          between.cor=0.5, within.cor=0.5)`
-![Graph output from example use of simulate_trajectory](https://github.com/Under-toad/longitudinal_simulation_tool/Example.png)
+![Graphs produced by Example code](https://user-images.githubusercontent.com/25984118/48005996-ba85fb00-e10c-11e8-855a-3e97728d0ac0.png)
 
 # Limitations
 A number of limitations have been identified to date, however, more will likely become apparent as the function is used more frequently.
