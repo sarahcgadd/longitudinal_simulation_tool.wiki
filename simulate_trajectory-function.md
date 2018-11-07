@@ -3,13 +3,13 @@ The function simulate.trajectory simulates longitudinal data for one variable fo
 
 There are three main elements the function uses to generate the data required:
 
-A. Population distributions for trajectory parameters
+A.	Population distributions for trajectory parameters
 
-B. Error distribution parameters including within and between person correlations
+B.	Measurement time sampling specifications
 
-C. Measurement time sampling specifications
+C.	Error distribution parameters including within and between person correlations
 
-A is used to randomly sample individual trajectory parameter values. These are used to generate individual values that exactly follow individual parameter values at each time point. B is used to create an observation by observation covariance matrix for error terms. This is used to generate error terms which follow a normal distribution and these are added to the individual values for the data at each time point. Finally, C is used to specify the times at which the error terms and individual values are generated.
+A is used to randomly sample individual trajectory parameter values. These are used to generate individual values that exactly follow individual parameter values at each time point. B is used to generate times at which each individual is measured. A and B are combined to generate trajectory values for individuals with no error included. C is used to create an observation by observation covariance matrix for error terms. This reflects the time between measurements and the distance between individuals if spatial groups are specified, or alternatively the correlation specified within individuals. The correlation matrix is used to generate error terms which follow a normal distribution and these are added to the individual values for the data at each time point. 
 
 # Required libraries
 The function `simulate.trajectory` requires the libraries `ggplot2`, `gridExtra`, `Matrix`, `matrixcalc`, `MASS` and dependencies.
@@ -30,6 +30,10 @@ The function `simulate.trajectory` requires the libraries `ggplot2`, `gridExtra`
 |`sd.error`|character, length=3|`sd.error=c("rlnorm","0.5", "0.5")`|Population distribution of the standard deviation of random error terms for each individual. Individual averages will be sampled from this distribution. Takes the form `distribution, parameter1, parameter2`. The absolute value of any negative values will be used.|
 |`between.cor`|numeric, length=1|`0`|Correlation of error terms between individuals at the same time point. Must be between -1 and 1.|
 |`within.cor`|numeric, length=1|`0`|Correlation of error terms within individuals at adjacent time points. An order 1 autocorrelation structure is specified within individuals. Must be between -1 and 1.|
+|`spacegroups`|numeric, length=1|no default|Number of spatial groups or clusters of individuals to be included in the dataset.|
+|`spacegroups.size`|numeric, length=1|no default|The average deviation of the x and y coordinates for an individual in a spatial group from its centre (the distribution of points follows a bivariate normal distribution, this is the standard deviation of both distributions that comprise this).|
+|`area.x`|numeric, length=1|no default|Upper bound for x-coordinates of the centre of each spatial group. These will be sampled from a uniform distribution spanning from zero to this value.|
+|`area.y`|numeric, length=1|no default|Upper bound for y-coordinates of the centre of each spatial group. These will be sampled from a uniform distribution spanning from zero to this value.|
 # Output
 The function outputs a list containing 5 elements:
 
@@ -40,6 +44,7 @@ The function outputs a list containing 5 elements:
 |`plot`|Graphical object containing spaghetti plot of trajectories and differences of average values and step change values from inputs and expected values. Can be displayed using `plot()` function.|
 |`section1.function`|Individual functions specified for first trajectory section (including multiplier)|
 |`section2.function`|Individual functions specified for second trajectory section (including multiplier)|
+|`coordinates.info`|Contains two parts. The first contains central coordinates for each spatial group. The second contains individual level coordinates and spatial group membership.|
 # Warning messages
 Common warning messages include the following:
 
@@ -54,13 +59,15 @@ Common warning messages include the following:
 These occur if wave or irregular sampling is specified and an individual has no recording times either before or after the step change. This means some summary values cannot be calculated but does not cause any other issues.
 
 # Example of use
-The following function call simulates data for 50 individuals over 30 time points. The first function section follows a log(time) curve and the second follows a cos(time)*time curve. The coefficients for these are from a lognormal distribution with parameters 3 and 0.2 and normal distribution with parameters 1 and 0.5, respectively. Individual step-change times are chosen from a uniform distribution spanning from time=10 to time=20 and the step change value is chosen from a normal distribution with mean -100 and standard deviation 3. While error terms are normally distributed, individual level error standard deviations are chosen from a lognormal distribution. Adjacent measurements within individuals have an error correlation of 0.5. Simultaneous measurements for different individuals have an error correlation of 0.5. Measurements are taken irregularly, 10 times for each individual. Figure 1 shows the plots produced by the function.
+The following function call simulates data for 50 individuals over 30 time points. The first function section follows a log(time) curve and the second follows a cos(time)*time curve. The coefficients for these are from a lognormal distribution with parameters 3 and 0.2 and normal distribution with parameters 1 and 0.5, respectively. Individual step-change times are chosen from a uniform distribution spanning from time=10 to time=20 and the step change value is chosen from a normal distribution with mean -100 and standard deviation 3. While error terms are normally distributed, individual level error standard deviations are chosen from a lognormal distribution. Adjacent measurements within individuals have an error correlation of 0.5. Simultaneous measurements for different individuals have an error correlation of 0.5. Measurements are taken irregularly, 10 times for each individual. The figure below shows the plots produced by the function.
 
 `B <- simulate_trajectory(n.obs=50 , max.time=30, record.times=10,
 part.1.average=c("rnorm","100", "3"), part.1.slope=c("rlnorm", "3", "0.2", "log(t)/t") , 
 part.2.slope=c("rnorm", "1", "0.5", "cos(t)") , time.step.change=c("runif","10", "20") , value.step.change=c("rnorm","-100", "3"), sd.error=c("rlnorm","1", "0.5"), 
-                         between.cor=0.5, within.cor=0.5)`
-![Graphs produced by Example code](https://user-images.githubusercontent.com/25984118/48005996-ba85fb00-e10c-11e8-855a-3e97728d0ac0.png)
+between.cor=0.3, within.cor=0.5, spacegroups=2, spacegroup.size=1, area.x=30, area.y=30)`
+
+![Graphs produced by example code](https://user-images.githubusercontent.com/25984118/48132614-1e82fd80-e28c-11e8-87fd-2c759ff75593.png)
+
 
 # Limitations
 A number of limitations have been identified to date, however, more will likely become apparent as the function is used more frequently.
